@@ -160,6 +160,17 @@ Run the same Postman collection headlessly via Newman:
 npm run test:api
 ```
 
+## Deploy to Vercel
+
+`vercel.json` serves `public/` as static assets and runs `src/server.js` as a serverless Express function for `/api/*`.
+
+1. Import the GitHub repository into Vercel (or run `vercel --prod`), or use the direct deployment created for this repo.
+2. Add these **Production / Preview / Development** environment variables for a hosted MySQL-compatible database:
+   - `DB_HOST`, `DB_PORT` (default `3306`), `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+   - Optional: `NODE_ENV=production`
+3. Create the schema once against your hosted DB (`mysql -h "$DB_HOST" -u "$DB_USER" -p < sql/schema.sql` or run `npm run db:setup` with admin credentials).
+4. Without DB env vars, the web UI loads and `/api/health` reports `503 Database unavailable` until credentials are configured.
+
 ## Verification Results
 
 Verified against a local MariaDB 10.11.14 server on `127.0.0.1:3306` using database `student_management` and app user `student_app`:

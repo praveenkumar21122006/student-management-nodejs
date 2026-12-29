@@ -31,4 +31,9 @@ async function start() {
   }
 }
 
-start();
+if (require.main === module) {
+  start();
+}
+
+// Vercel / serverless entry point: export the Express app without calling listen().
+module.exports = app;
