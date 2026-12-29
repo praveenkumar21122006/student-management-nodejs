@@ -9,7 +9,12 @@
     "db:setup": "node scripts/setup-db.js",
     "test:api": "newman run postman/Student-Management-API.postman_collection.json -e postman/Local.postman_environment.json"
   },
-  "keywords": ["express", "mysql", "rest-api", "student-management"],
+  "keywords": [
+    "express",
+    "mysql",
+    "rest-api",
+    "student-management"
+  ],
   "license": "MIT",
   "engines": {
     "node": ">=18"
@@ -17,7 +22,8 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
-    "mysql2": "^3.11.5"
+    "mysql2": "^3.11.5",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "newman": "^6.2.1"

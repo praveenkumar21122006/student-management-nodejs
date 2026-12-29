@@ -1,4 +1,4 @@
-const { pool } = require('../config/db');
+const { pool, isPostgres } = require('../config/db');
 const { AppError } = require('../utils/errors');
 const { validateStudentPayload, validateId } = require('../utils/validation');
 
@@ -9,6 +9,7 @@ async function healthCheck(_req, res) {
   res.json({
     status: 'ok',
     database: 'connected',
+    driver: isPostgres ? 'postgres' : 'mysql',
     mysqlVersion: (await pool.query('SELECT VERSION() AS version'))[0][0].version,
     ping: rows[0].ok,
   });

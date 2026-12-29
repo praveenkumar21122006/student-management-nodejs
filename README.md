@@ -164,13 +164,13 @@ npm run test:api
 
 `vercel.json` serves `public/` as static assets and runs `src/server.js` as a serverless Express function for `/api/*`.
 
-1. Import the GitHub repository into Vercel (or run `vercel --prod`), or use the direct deployment created for this repo.
-2. Add these **Production / Preview / Development** environment variables for a hosted MySQL-compatible database:
-   - `DB_HOST`, `DB_PORT` (default `3306`), `DB_NAME`, `DB_USER`, `DB_PASSWORD`
-   - For TLS-required hosts such as TiDB Cloud Starter: `DB_SSL=true` and `DB_PORT=4000`
-   - Optional: `NODE_ENV=production`
-3. Create the schema once against your hosted DB (`mysql -h "$DB_HOST" -u "$DB_USER" -p < sql/schema.sql` or run `npm run db:setup` with admin credentials).
-4. Without DB env vars, the web UI loads and `/api/health` reports `503 Database unavailable` until credentials are configured.
+The app supports two database modes automatically:
+- **Local / self-hosted MySQL or MariaDB:** set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (and `DB_SSL=true` for TLS hosts such as TiDB Cloud Starter on port 4000). Schema: `sql/schema.sql`.
+- **Hosted Postgres (Vercel Marketplace / Neon):** set `DATABASE_URL`; the adapter in `src/config/db.js` translates the same `?`-parameterized queries to Postgres. Schema: `sql/schema-postgres.sql`.
+
+`npm run db:setup` detects `DATABASE_URL` and initialises the appropriate schema automatically.
+
+Live deployment: **https://student-management-nodejs.vercel.app** (Vercel + Neon free database, `DATABASE_URL` configured as a project environment variable).
 
 ## Verification Results
 

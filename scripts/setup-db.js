@@ -6,6 +6,7 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const { Client } = require('pg');
 
 const {
   DB_HOST = '127.0.0.1',
@@ -28,7 +29,20 @@ function assertIdentifier(value, label) {
   return value;
 }
 
-async function main() {
+async function setupPostgres(databaseUrl) {
+  const client = new Client({ connectionString: databaseUrl });
+  await client.connect();
+  try {
+    console.log('Connected to hosted PostgreSQL database');
+    const schema = fs.readFileSync(path.join(__dirname, '..', 'sql', 'schema-postgres.sql'), 'utf8');
+    await client.query(schema);
+    console.log('Table "students" and updated_at trigger are ready');
+  } finally {
+    await client.end();
+  }
+}
+
+async function setupMysql() {
   assertIdentifier(DB_NAME, 'DB_NAME');
   assertIdentifier(DB_USER, 'DB_USER');
 
@@ -71,6 +85,14 @@ async function main() {
   } finally {
     await connection.end();
   }
+}
+
+async function main() {
+  if (process.env.DATABASE_URL) {
+    await setupPostgres(process.env.DATABASE_URL);
+    return;
+  }
+  await setupMysql();
 }
 
 main().catch((error) => {
