@@ -23,7 +23,7 @@ function errorHandler(err, _req, res, _next) {
     details = { field: 'email' };
   } else if (err.code === 'ER_NO_SUCH_TABLE' || err.code === 'ECONNREFUSED' || err.code === 'PROTOCOL_CONNECTION_LOST') {
     statusCode = 503;
-    message = 'Database unavailable. Check MySQL connectivity and run "npm run db:setup".';
+    message = 'Database unavailable. Check MySQL connectivity and DB environment variables (locally run "npm run db:setup").';
   } else if (err.code === 'ER_CHECK_CONSTRAINT_VIOLATED') {
     statusCode = 400;
     message = 'Data violates a database constraint';
