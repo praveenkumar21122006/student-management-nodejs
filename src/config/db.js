@@ -8,10 +8,14 @@ const {
   DB_PASSWORD = 'student_app_password',
   DB_CONNECTION_LIMIT = 10,
   DB_SOCKET,
+  DB_SSL,
 } = process.env;
+
+const ssl = DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined;
 
 const pool = mysql.createPool({
   ...(DB_SOCKET ? { socketPath: DB_SOCKET } : { host: DB_HOST, port: Number(DB_PORT) }),
+  ...(ssl ? { ssl } : {}),
   database: DB_NAME,
   user: DB_USER,
   password: DB_PASSWORD,

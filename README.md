@@ -167,6 +167,7 @@ npm run test:api
 1. Import the GitHub repository into Vercel (or run `vercel --prod`), or use the direct deployment created for this repo.
 2. Add these **Production / Preview / Development** environment variables for a hosted MySQL-compatible database:
    - `DB_HOST`, `DB_PORT` (default `3306`), `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+   - For TLS-required hosts such as TiDB Cloud Starter: `DB_SSL=true` and `DB_PORT=4000`
    - Optional: `NODE_ENV=production`
 3. Create the schema once against your hosted DB (`mysql -h "$DB_HOST" -u "$DB_USER" -p < sql/schema.sql` or run `npm run db:setup` with admin credentials).
 4. Without DB env vars, the web UI loads and `/api/health` reports `503 Database unavailable` until credentials are configured.

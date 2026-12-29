@@ -16,6 +16,7 @@ const {
   DB_ADMIN_USER = 'root',
   DB_ADMIN_PASSWORD = '',
   DB_SOCKET,
+  DB_SSL,
 } = process.env;
 
 const IDENTIFIER = /^[A-Za-z0-9_]+$/;
@@ -35,6 +36,7 @@ async function main() {
     host: DB_HOST,
     port: Number(DB_PORT),
     ...(DB_SOCKET ? { socketPath: DB_SOCKET } : {}),
+    ...(DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
     user: DB_ADMIN_USER,
     password: DB_ADMIN_PASSWORD,
     multipleStatements: true,
@@ -49,19 +51,23 @@ async function main() {
     await connection.query(schema);
     console.log(`Database "${DB_NAME}" and table "students" are ready`);
 
-    // mysql2's escape() produces a properly quoted SQL string literal.
-    await connection.query(
-      `CREATE USER IF NOT EXISTS ?@'%' IDENTIFIED BY ?`,
-      [DB_USER, DB_PASSWORD]
-    );
-    // MariaDB/MySQL accept IDENTIFIED BY only in CREATE USER; ALTER USER keeps the password in sync.
-    await connection.query(`ALTER USER ?@'%' IDENTIFIED BY ?`, [DB_USER, DB_PASSWORD]);
-    await connection.query(
-      `GRANT SELECT, INSERT, UPDATE, DELETE ON ??.* TO ?@'%'`,
-      [DB_NAME, DB_USER]
-    );
-    await connection.query('FLUSH PRIVILEGES');
-    console.log(`User "${DB_USER}" granted CRUD privileges on "${DB_NAME}"`);
+    if (process.env.DB_SKIP_USER_SETUP === 'true') {
+      console.log('Skipping user creation (DB_SKIP_USER_SETUP=true)');
+    } else {
+      // mysql2's escape() produces a properly quoted SQL string literal.
+      await connection.query(
+        `CREATE USER IF NOT EXISTS ?@'%' IDENTIFIED BY ?`,
+        [DB_USER, DB_PASSWORD]
+      );
+      // MariaDB/MySQL accept IDENTIFIED BY only in CREATE USER; ALTER USER keeps the password in sync.
+      await connection.query(`ALTER USER ?@'%' IDENTIFIED BY ?`, [DB_USER, DB_PASSWORD]);
+      await connection.query(
+        `GRANT SELECT, INSERT, UPDATE, DELETE ON ??.* TO ?@'%'`,
+        [DB_NAME, DB_USER]
+      );
+      await connection.query('FLUSH PRIVILEGES');
+      console.log(`User "${DB_USER}" granted CRUD privileges on "${DB_NAME}"`);
+    }
   } finally {
     await connection.end();
   }
